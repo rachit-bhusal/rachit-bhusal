@@ -1,7 +1,10 @@
 <p align="center">
-  <img width="100%" src="./assets/drive.svg" alt="A neon night drive with spinning fans and JavaScript, React, Git, MongoDB and Node.js icons" />
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/still.webp" />
+    <img width="100%" src="./assets/frontier.webp" alt="A cowboy gallops through a sunlit canyon on a bay horse" />
+  </picture>
 </p>
 
 <p align="center">
-  <img width="100%" src="./assets/grid.svg" alt="A rainbow snake follows the last year of GitHub activity, with contributions, active days and the longest streak in days" />
+  <img width="100%" src="./assets/grid.svg" alt="A diamondback rattlesnake crosses the last year of GitHub contributions below five technology badges and two wagon wheels" />
 </p>

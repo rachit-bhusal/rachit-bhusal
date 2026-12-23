@@ -1,4 +1,7 @@
 """Render the profile's public, rolling GitHub contribution calendar as a looping SVG."""
+import json
+from bisect import bisect_right
+from math import atan2, degrees, hypot, sin
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
@@ -7,7 +10,7 @@ from xml.etree import ElementTree
 
 USER = 'rachit-bhusal'
 OUTPUT = Path(__file__).resolve().parents[1] / 'assets' / 'grid.svg'
-COLORS = ['#222346', '#8647ef', '#d654ef', '#ff519b', '#ff9968']
+COLORS = ['#ddbd8f', '#c78135', '#b75521', '#922f1d', '#4a1b12']
 
 
 class Calendar(HTMLParser):
@@ -52,131 +55,142 @@ class Calendar(HTMLParser):
         return cells, (total, active, best)
 
 
-def route(cells):
-    # Cross active squares in column order, then return along the bottom edge.
-    path = [(-1, 3)]
-    x, y = path[0]
-    turns = [2, 5, 3, 1, 4, 2, 0, 3, 5]
-    for col in range(53):
-        rows = [row for row in range(7) if cells.get((col, row))]
-        if rows and abs(y - rows[0]) > abs(y - rows[-1]):
-            rows.reverse()
-        if not rows and col % 4 == 1:
-            rows = [turns[(col // 4) % len(turns)]]
-        for row in rows:
-            while x < col:
-                x += 1
-                path.append((x, y))
-            while y != row:
-                y += 1 if y < row else -1
-                path.append((x, y))
-    path.extend((i, y) for i in range(x + 1, 54))
-    path.extend((53, i) for i in range(y + 1, 8))
-    path.extend((i, 7) for i in range(52, -2, -1))
-    path.extend((-1, i) for i in range(6, 2, -1))
-    return path
+def trail(cells):
+    """Travel out across the upper days and back through the lower days."""
+    controls = []
+    for outbound in [True, False]:
+        cols = range(53) if outbound else reversed(range(53))
+        for col in cols:
+            rows = [r for r in range(7) if cells.get((col, r)) and (r <= 3) == outbound]
+            # Allow the body to curl gradually between clusters of active dates.
+            if not rows:
+                if col % 3 != 1 or any(cells.get((k, r)) for k in [col-1, col+1]
+                                       for r in range(7) if (r <= 3) == outbound):
+                    continue
+                rows = [(1.8 if outbound else 4.85) + 1.6 * sin(col * .51)]
+            if len(rows) > 1:
+                rows = [min(rows), max(rows)]
+                if controls and abs(controls[-1][1] - (138+19*rows[-1])) < abs(controls[-1][1] - (138+19*rows[0])):
+                    rows.reverse()
+            for j, row in enumerate(rows):
+                shift = (j-.5)*13 if len(rows) > 1 else 0
+                x = 46 + 19*col + (shift if outbound else -shift)
+                controls.append((x, 138 + 19*row))
+        controls.append((1050 if outbound else 30, 200))
+
+    # A periodic cubic B-spline has continuous heading through the loop seam.
+    points = []
+    for i in range(len(controls)):
+        segment = [controls[(i+j) % len(controls)] for j in (-1, 0, 1, 2)]
+        for k in range(12):
+            t = k/12
+            weights = [(1-t)**3, 4-6*t*t+3*t**3, 1+3*t+3*t*t-3*t**3, t**3]
+            point = tuple(round(sum(w*p for w,p in zip(weights, coord))/6, 2)
+                          for coord in zip(*segment))
+            if not points or point != points[-1]:
+                points.append(point)
+    points.append(points[0])
+    distance = [0]
+    for (x, y), (a, b) in zip(points, points[1:]):
+        distance.append(distance[-1] + hypot(x-a, y-b))
+    return points, distance
+
 
 
 def snake(cells):
-    points = route(cells)
-    # Use the same phase for the bite and the head.
-    period = len(points) - 1
-    phase = next(i for i, (x, _) in enumerate(points) if x == 20)
-    duration = period * .108
-    styles = ['@keyframes run{']
-    eaten = {}
-    for t, (x, y) in enumerate(points):
-        styles.append(f'{100*t/period:.4f}%{{transform:translate({46+x*19}px,{30+y*19}px)}}')
-        if cells.get((x, y)):
-            eaten[(x, y)] = (t - phase) % period
-    styles += ['}', '@keyframes bite{0%,100%{opacity:1}0.1%,10%{opacity:0}13%{opacity:1}}',
-               '@keyframes pulse{50%{opacity:.62}}',
-               '@media(prefers-reduced-motion:reduce){*{animation:none!important}}']
+    points, distance = trail(cells)
+    length = distance[-1]
+    speed = 141
+    duration = length / speed
+    phase = distance[next(i for i, (x, _) in enumerate(points) if x >= 545)]
+    route = 'M' + ' '.join(f'{x},{y}' for x, y in points)
+    defs = f'<path id="trail" d="{route}" fill="none"/>'
     grid = []
-    for (x, y), level in cells.items():
+    for (col, row), level in cells.items():
         if not level:
             continue
-        delay = (eaten[x, y] - period) * .108
-        grid.append(f'<rect x="{39+x*19}" y="{23+y*19}" width="14" height="14" rx="3" '
-                    f'fill="{COLORS[level]}" style="animation:bite {duration:.3f}s {delay:.3f}s linear infinite"/>')
-    body = []
-    palette = ['#a2ffff', '#4efff5', '#3bf2ff', '#3adaff', '#42b2ff', '#528aff',
-               '#716aff', '#935afa', '#b859f7', '#d75aec', '#f84dbe', '#ff4598']
-    for i in reversed(range(len(palette))):
-        size = 9 if i == 0 else min(8, 16-i)
-        x, y = points[phase-i]
-        body.append(f'<g style="transform:translate({46+x*19}px,{30+y*19}px);'
-                    f'animation:run {duration:.3f}s {(i-phase)*.108:.3f}s linear infinite">'
-                    f'<rect x="{-size}" y="{-size}" width="{2*size}" height="{2*size}" '
-                    f'rx="4" fill="{palette[i]}"/>')
-        if not i:
-            body.append('<path d="M-5 -4h3v5h-3zM2 -4h3v5H2z" fill="#0b1027"/>')
-        body.append('</g>')
-    return ''.join(styles), ''.join(grid), ''.join(body)
+        x, y = 46+19*col, 138+19*row
+        idx = min(range(len(points)), key=lambda i: hypot(x-points[i][0], y-points[i][1]))
+        delay = ((distance[idx]-phase) % length - length) / speed
+        grid.append(f'<rect x="{x-7}" y="{y-7}" width="14" height="14" rx="3" '
+                    f'fill="{COLORS[level]}" style="animation:bite {duration:.4f}s {delay:.4f}s linear infinite"/>')
+
+    moving, still = [], []
+    def part(name, back, scale=1):
+        start = (phase-back) % length
+        tag = f'<use xlink:href="#{name}" transform="scale({scale:.3f})"/>'
+        moving.append(f'<g><animateMotion begin="{-start/speed:.5f}s" dur="{duration:.4f}s" '
+                      f'rotate="auto" repeatCount="indefinite" calcMode="paced">'
+                      f'<mpath xlink:href="#trail"/></animateMotion>{tag}</g>')
+        i = bisect_right(distance, start)-1
+        a, b = points[i]
+        x, y = points[i+1]
+        k = (start-distance[i])/(distance[i+1]-distance[i])
+        angle = degrees(atan2(y-b, x-a))
+        still.append(f'<g transform="translate({a+k*(x-a):.2f} {b+k*(y-b):.2f}) '
+                     f'rotate({angle:.2f})">{tag}</g>')
+
+    part('rattle', 263)
+    for back in range(262, 2, -3):
+        part('segment', back, min(1, .33+(262-back)/155, .68+back/150))
+    for back in range(233, 20, -23):
+        part('diamond', back, min(1, .42+(262-back)/148, .75+back/149))
+    part('face', 0)
+    body = '<g class="moving">' + ''.join(moving) + '</g><g class="still">' + ''.join(still) + '</g>'
+    return defs, '\n'.join(grid), body
 
 
-# Pixel glyphs keep the scoreboard consistent in GitHub's image proxy.
-FONT = {
-    'A':'0e11111f111111','B':'1e11111e11111e','C':'0f10101010100f',
-    'D':'1e11111111111e','E':'1f10101e10101f','I':'1f04040404041f',
-    'K':'11121418141211','N':'11191515151311','O':'0e11111111110e',
-    'R':'1e11111e141211','S':'0f10100e01011e','T':'1f040404040404',
-    'U':'1111111111110e','V':'11111111110a04','Y':'11110a04040404',
-    '0':'0e11131519110e','1':'040c040404040e','2':'1e01010e10101f',
-    '3':'1e01010e01011e','4':'02060a121f0202','5':'1f10101e01011e',
-    '6':'0e10101e11110e','7':'1f010204080808','8':'0e11110e11110e',
-    '9':'0e11110f01010e',' ':'00000000000000',
-}
-
-
-def label(text, cx, y, scale, color):
-    parts = []
-    for i, char in enumerate(text):
-        for row, bits in enumerate(bytes.fromhex(FONT[char])):
-            for j in range(5):
-                if bits & (16 >> j):
-                    parts.append(f'M{6*i+j} {row}h1v1h-1z')
-    left = cx - (6*len(text)-1)*scale/2
-    return f'<path transform="translate({left} {y}) scale({scale})" fill="{color}" d="{"".join(parts)}"/>'
+def brands():
+    marks = [
+        '<rect x="-16" y="-16" width="32" height="32" rx="2" fill="#763821"/>'
+        '<path d="M-1 -2V9Q-1 15 -7 11L-8 10M12 1C10 -4 2 -1 5 4S16 7 11 12Q7 14 4 10" '
+        'stroke="#ffdfaa" stroke-width="3" fill="none"/>',
+        ''.join(f'<ellipse rx="20" ry="7.6" fill="none" stroke="#1b3b44" stroke-width="2" transform="rotate({a})"/>'
+                for a in [0,60,120]) + '<circle r="3.9" fill="#1b3b44"/>',
+        '<rect x="-14" y="-14" width="28" height="28" transform="rotate(45)" rx="3" fill="#9b382e"/>'
+        '<path d="M-10 -11L7 6M-3 -4V9" stroke="#ffe1ae" stroke-width="2.5"/>'
+        '<g fill="#ffe1ae"><circle cx="-3" cy="-4" r="3"/><circle cx="6" cy="5" r="3"/><circle cx="-3" cy="9" r="3"/></g>',
+        '<path d="M0 -21C-1 -16 -21 -1 0 17Q20 3 0 -21Z" fill="#3a5131"/>'
+        '<path d="M0 -21V17Q20 3 0 -21Z" fill="#637547"/><path d="M0 -10L2 20H-1Z" fill="#bd993f"/>',
+        '<path d="M0 -20L17 -10V10L0 20 -17 10V-10Z" fill="#3d4b2a"/>'
+        '<path d="M0 -20L-17 10 0 20 17 -10Z" fill="#7e7c43"/>'
+        '<path d="M-17 -10L0 20 17 10Z" fill="#546533"/>',
+    ]
+    return ''.join(f'<g transform="translate({320+i*110} 52)"><use xlink:href="#rosette"/>'
+                   f'<g style="animation:sway 4s -{i*.8}s ease-in-out infinite">{mark}</g></g>'
+                   for i, mark in enumerate(marks))
 
 
 def render(cells, scores):
-    styles, grid, body = snake(cells)
+    template = Path(__file__).with_name('board.svg').read_text(encoding='utf-8')
+    font = json.loads(Path(__file__).with_name('lettering.json').read_text(encoding='utf-8'))
+    defs, activity, body = snake(cells)
+    names = ['CONTRIBUTIONS', 'ACTIVE DAYS', 'BEST STREAK']
+    for char in sorted(set(''.join(names) + ''.join(map(str, scores))) - {' '}):
+        defs += f'<path id="letter{char}" d="{font[char][1]}"/>'
+
+    def label(text, cx, baseline, size, spacing, color):
+        scale = size / 2048
+        start = -(sum(font[c][0] for c in text) + spacing*(len(text)-1))/2
+        result = [f'<g fill="{color}" transform="translate({cx} {baseline}) scale({scale} {-scale})">']
+        for char in text:
+            if char != ' ':
+                result.append(f'<use xlink:href="#letter{char}" x="{start}"/>')
+            start += font[char][0]+spacing
+        return ''.join(result) + '</g>'
+
+    stats = ''
+    for i, (title, number) in enumerate(zip(names, scores)):
+        x = 200+340*i
+        stats += label(str(number), x, 351, 46, 70, '#ffdf9f')
+        stats += label(title, x, 381, 20, 126, '#fff1d0')
     total, active, best = scores
-    parts = [f"""<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="284" viewBox="0 0 1080 284">
-<title>GitHub activity over the last year</title>
-<desc>{total} contributions across {active} active days. Best streak of {best} days.</desc>
-<style>{styles}</style>
-<defs>
-<pattern id="cells" x="39" y="23" width="19" height="19" patternUnits="userSpaceOnUse">
-<rect width="14" height="14" rx="3" fill="{COLORS[0]}"/>
-</pattern>
-<linearGradient id="rail"><stop stop-color="#fb54a6"/><stop offset=".5" stop-color="#9159ff"/><stop offset="1" stop-color="#33e5ff"/></linearGradient>
-</defs>
-<rect width="1080" height="284" rx="12" fill="#0b0d20"/>
-<rect x="39" y="23" width="1007" height="133" fill="url(#cells)"/>
-{grid}
-{body}
-<path d="M16 187H290l9 -8h482l9 8h274" fill="none" stroke="#383254" stroke-width="2"/>
-<path d="M370 203v60m340 0v-60" stroke="#303051" stroke-width="2"/>
-<path d="M465 179h150" stroke="url(#rail)" stroke-width="3"/>
-"""]
-    icons = [
-        'M5 0h5v2H9v2H8v1h4v2h-2v2H8v2H6v2H4v-3h1V8H0V6h2V4h1V2h2Z',
-        'M1 2h1V1h3v1h1v1h1V2h1V1h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4v-1H3V9H2V8H1V7H0V3h1Z',
-        'M3 0h7v1h3v4h-1v1h-2v1H9v1H8v1H7v2h3v2H3v-2h3V9H5V8H4V7H3V6H1V5H0V1h3ZM1 2v2h1v1h1V2ZM10 2v3h1V4h1V2Z',
-    ]
-    for i, (name, value, color) in enumerate(zip(
-            ['CONTRIBUTIONS','ACTIVE DAYS','BEST STREAK'], scores,
-            ['#59eeff','#ff5599','#ffd269'])):
-        cx = 200 + i*340
-        start = cx - (len(str(value))*30+48)/2
-        parts.append(f'<path transform="translate({start} 201) scale(2.6)" fill-rule="evenodd" '
-                     f'fill="{color}" d="{icons[i]}" style="animation:pulse 2.4s -{i*.6}s infinite"/>')
-        parts.append(label(str(value), cx+24, 201, 5, '#f4f5ff'))
-        parts.append(label(name, cx, 248, 2.4, '#bbbfe6'))
-    parts.append('</svg>')
-    return '\n'.join(parts)
+    description = f'{total} contributions in the last year across {active} active days. Best streak of {best} days.'
+    for key, value in [('description', description), ('defs', defs), ('brands', brands()),
+                       ('activity', activity), ('snake', body), ('stats', stats)]:
+        template = template.replace('{{' + key + '}}', value)
+    return template
+
 
 
 if __name__ == '__main__':

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1080 406" width="1080" height="406">
+<title>Frontier trail</title>
+<desc>JavaScript, React, Git, MongoDB and Node.js. A diamondback rattlesnake traces the public contribution calendar. {{description}}</desc>
+<style>
+@keyframes roll{to{transform:rotate(360deg)}}
+@keyframes bite{0%,100%{opacity:1}0.2%,8%{opacity:0}12%{opacity:1}}
+@keyframes flick{0%,62%,77%,90%,100%{transform:scaleX(.02)}70%,84%{transform:scaleX(1)}}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.still{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.still{display:inline}.moving{display:none}}
+</style>
+<defs>
+<linearGradient id="wood" x2="0" y2="1">
+<stop stop-color="#895130"/><stop offset=".075" stop-color="#59301c"/><stop offset=".21" stop-color="#3c2015"/><stop offset=".75" stop-color="#2e160e"/><stop offset=".88" stop-color="#542917"/><stop offset="1" stop-color="#381c11"/>
+</linearGradient>
+<radialGradient id="paper" r=".72"><stop stop-color="#fff1ce"/><stop offset=".7" stop-color="#f8deb0"/><stop offset="1" stop-color="#c89457"/></radialGradient>
+<linearGradient id="brass" x2=".35" y2="1"><stop stop-color="#ffedbe"/><stop offset=".54" stop-color="#e4b467"/><stop offset="1" stop-color="#995222"/></linearGradient>
+<radialGradient id="nail" cx=".36" cy=".28" r=".71"><stop stop-color="#fff2bb"/><stop offset=".37" stop-color="#eaae52"/><stop offset="1" stop-color="#592e17"/></radialGradient>
+<pattern id="grain" width="361" height="30" patternUnits="userSpaceOnUse">
+<path d="M0 4q77 6 149 0t212 0M0 7q80 7 162 0T361 7M0 18q100 4 145 0t96 -4 120 4M0 20q80 5 140 0t96 -4 125 4M0 28q90 4 160 0t201 0" fill="none" stroke="#130800" opacity=".23"/>
+<path d="M0 2q120 5 230 0T361 2M0 15q80 5 155 0t206 0M0 25q112 3 182 0t179 0" fill="none" stroke="#ffc978" opacity=".09"/>
+</pattern>
+<pattern id="cells" x="39" y="131" width="19" height="19" patternUnits="userSpaceOnUse">
+<rect width="14" height="14" rx="2.8" fill="#926338" opacity=".215"/>
+</pattern>
+<g id="stud"><circle r="6" fill="url(#nail)" stroke="#2a1008" stroke-width="2"/></g>
+<g id="wheel" stroke="url(#brass)" fill="none">
+<circle r="31" stroke-width="4"/><circle r="26.5" stroke-width="1.6"/>
+<path d="M0 -27V27M-27 0H27M-23.38 -13.5L23.38 13.5M-13.5 -23.38L13.5 23.38M-23.38 13.5L23.38 -13.5M-13.5 23.38L13.5 -23.38" stroke="#daa862" stroke-width="3"/>
+<circle r="8" fill="#391909" stroke-width="2"/><use xlink:href="#stud"/>
+</g>
+<path id="star" d="M0 -10L2.4 -3.1 10 -3.1 4 1.3 6.2 9 0 4.5 -6.2 9 -4 1.3 -10 -3.1 -2.4 -3.1Z" fill="url(#brass)"/>
+<g id="rosette">
+<circle r="33.5" fill="#2d160e" stroke="#ad6a35" stroke-width="1.5"/>
+<circle r="30" fill="url(#paper)" stroke="#f5c77c" stroke-width="2.5"/>
+<circle r="27" fill="none" stroke="#955b29" stroke-width="1.1" stroke-dasharray="2.4 2.5"/>
+</g>
+<g id="western">
+<path d="M0 0H50M82 0H130M-4 -3H42M90 -3H134M5 3H42M90 3H125" stroke="#d29957" stroke-width="1.2"/>
+<use xlink:href="#star" x="66"/>
+</g>
+<linearGradient id="skin" x2="0" y2="1"><stop stop-color="#251608"/><stop offset=".16" stop-color="#ae6736"/><stop offset=".42" stop-color="#f1c679"/><stop offset=".66" stop-color="#b3773a"/><stop offset=".9" stop-color="#724326"/><stop offset="1" stop-color="#2f190b"/></linearGradient>
+<radialGradient id="head" cx=".48" cy=".23" r=".7"><stop stop-color="#d89749"/><stop offset=".52" stop-color="#a4642e"/><stop offset="1" stop-color="#442112"/></radialGradient>
+<g id="segment">
+<ellipse cy="2.3" rx="10" ry="13" fill="#4e220c" opacity=".21"/>
+<ellipse rx="10" ry="12" fill="url(#skin)"/>
+<path d="M1 -11Q7 0 1 11M-2 -11Q4 0 -2 11" fill="none" stroke="#592f18" stroke-width=".7" opacity=".44"/>
+</g>
+<g id="diamond">
+<path d="M-13 0L-6 -6 -2 -8 4 -7 13 0 5 7 0 8 -6 6Z" fill="#ffdb92"/>
+<path d="M-10 0L-4 -5 1 -6 5 -4 10 0 4 5 -2 6Z" fill="#40220f"/>
+<path d="M-6 0L0 -4 6 0 0 4Z" fill="#734323"/>
+<path d="M-9 -10L-4 -9 -8 -6 -13 -8ZM-11 9L-8 6 -3 10Z" fill="#4a2918"/>
+<path d="M-5 -1l2 -1m5 0l1 1m-5 4l3 -1" stroke="#bf8f50" fill="none"/>
+</g>
+<g id="rattle">
+<path d="M-28 -1L-21 -3 -7 -4 7 -5V5L-7 4 -21 3 -28 1Z" fill="#54331d"/>
+<path d="M-19 -3Q-15 0 -19 3M-14 -3Q-11 0 -14 3M-9 -4Q-5 0 -9 4M-3 -4Q1 0 -3 4" fill="none" stroke="#deae68" stroke-width="3"/>
+</g>
+<g id="face">
+<g transform="translate(17 0)"><path d="M0 0Q8 -1 14 0L23 -3 16 1 22 5 13 2 0 2Z" fill="#a11316" style="animation:flick 1.9s linear infinite"/></g>
+<path d="M-16 -6Q-17 -17 -7 -16L8 -11Q20 -8 19 0Q20 8 8 11L-7 16Q-17 17 -16 6Z" fill="url(#head)" stroke="#48240e" stroke-width="1.6"/>
+<path d="M-14 -11L4 -8 10 -5 -6 -8ZM-14 11L4 8 10 5 -6 8Z" fill="#fee3a2"/>
+<path d="M-14 -8L5 -6 -11 -5ZM-14 8L5 6 -11 5Z" fill="#38190b"/>
+<path d="M-10 0L-4 -4 3 0 -4 4ZM-6 -12L1 -11 -2 -10ZM-6 12L1 11 -2 10Z" fill="#714119"/>
+<g fill="#eead3e" stroke="#301708" stroke-width="1.2"><circle cx="6" cy="-7" r="3.1"/><circle cx="6" cy="7" r="3.1"/></g>
+<path d="M5 -7l2 -1M5 7l2 1M15 -3h.4M15 3h.4" stroke="#190f08" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+{{defs}}
+</defs>
+<rect width="1080" height="406" rx="12" fill="url(#wood)"/>
+<rect width="1080" height="406" rx="12" fill="url(#grain)"/>
+<rect x="6" y="6" width="1068" height="394" rx="8" stroke="#c48947" fill="none" opacity=".8"/>
+<use xlink:href="#stud" x="22" y="22"/><use xlink:href="#stud" x="1058" y="22"/>
+<use xlink:href="#stud" x="22" y="384"/><use xlink:href="#stud" x="1058" y="384"/>
+<g transform="translate(75 53)"><use xlink:href="#wheel" style="animation:roll 12s linear infinite"/></g>
+<g transform="translate(1005 53)"><use xlink:href="#wheel" style="animation:roll 12s linear infinite"/></g>
+<use xlink:href="#western" x="136" y="53"/><use xlink:href="#western" x="814" y="53"/>
+{{brands}}
+<rect x="12" y="102" width="1056" height="201" rx="6" fill="#211008"/>
+<rect x="12" y="99" width="1056" height="201" rx="6" fill="url(#paper)" stroke="#f9c782" stroke-width="1.2"/>
+<rect x="18" y="105" width="1044" height="189" rx="3" fill="none" stroke="#8f5b2c" stroke-width="1.2"/>
+<rect x="22" y="109" width="1036" height="181" rx="2" fill="none" stroke="#a87238" stroke-width=".7" stroke-dasharray="4 3"/>
+<rect x="39" y="131" width="1007" height="133" fill="url(#cells)"/>
+{{activity}}
+{{snake}}
+<path d="M370 316v20m0 25v20M710 316v20m0 25v20" stroke="#c48146" stroke-width="1.5"/>
+<use xlink:href="#star" x="370" y="348"/><use xlink:href="#star" x="710" y="348"/>
+{{stats}}
+</svg>
